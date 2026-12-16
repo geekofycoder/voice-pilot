@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Pilot: talk to any web page</title>
+<style>
+  :root { --ink:#18181b; --dim:#52525b; --line:#e4e4e7; --bg:#fafafa; --card:#fff; --accent:#3366ff; --ease-out:cubic-bezier(0.23,1,0.32,1); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  h1 { font-size: 34px; line-height:1.15; letter-spacing:-0.02em; margin: 0 0 10px; }
+  h2 { font-size: 18px; margin: 44px 0 12px; }
+  p { margin: 0 0 12px; color: var(--dim); }
+  .lede { font-size: 18px; max-width: 58ch; }
+  .install { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin: 28px 0 8px; }
+  .bm { display:inline-flex; align-items:center; gap:8px; padding: 11px 18px; border-radius: 999px; background: var(--ink); color:#fff; text-decoration:none; font-weight:600; cursor: grab; transition: transform 160ms var(--ease-out); }
+  .bm:active { transform: scale(0.97); }
+  .hint { font-size: 14px; color: var(--dim); }
+  details { margin-top: 10px; font-size: 14px; color: var(--dim); }
+  summary { cursor: pointer; }
+  textarea { width:100%; height:70px; margin-top:8px; font:12px ui-monospace,Menlo,monospace; border:1px solid var(--line); border-radius:8px; padding:8px; resize:vertical; }
+  .copy { margin-top:6px; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 12px; font:inherit; cursor:pointer; transition: transform 160ms var(--ease-out); }
+  .copy:active { transform: scale(0.97); }
+  table { width:100%; border-collapse: collapse; font-size: 15px; background: var(--card); border:1px solid var(--line); border-radius: 10px; overflow:hidden; }
+  td { padding: 9px 14px; border-top:1px solid var(--line); vertical-align: top; }
+  tr:first-child td { border-top:0; }
+  td:first-child { white-space: nowrap; font-weight: 600; width: 38%; }
+  td:last-child { color: var(--dim); }
+  .try { background: var(--card); border:1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .try nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 14px; }
+  .try nav a, .try button { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:8px; padding:6px 12px; font:inherit; font-size:14px; text-decoration:none; cursor:pointer; }
+  .try form { display:flex; gap:8px; }
+  .try input { flex:1; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; }
+  #out { margin-top: 10px; font-size: 14px; color: var(--accent); min-height: 1.4em; }
+  ul { color: var(--dim); padding-left: 20px; margin: 0; }
+  li { margin: 4px 0; }
+  .credit { margin-top: 48px; font-size: 13px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice Pilot</h1>
+  <p class="lede">Talk to any web page and it acts. Say <b>“scroll down”</b>, <b>“click Pricing”</b>, <b>“type hello”</b> or <b>“go back”</b>. One bookmark, nothing to install, no API key.</p>
+
+  <div class="install">
+    <a class="bm" href="%%BOOKMARKLET%%" title="Drag me to your bookmarks bar">🎙 Voice Pilot</a>
+    <span class="hint">Drag this to your bookmarks bar, then click it on any page. Click again to close.</span>
+  </div>
+  <details>
+    <summary>Can’t drag it? Add it by hand</summary>
+    <p style="margin-top:8px">Copy this, then make a new bookmark and paste it as the URL.</p>
+    <textarea id="code" readonly>%%BOOKMARKLET%%</textarea>
+    <button class="copy" id="copy" type="button">Copy</button>
+  </details>
+
+  <h2>Try it here</h2>
+  <div class="try">
+    <p>Click the pill above to start, then try “click Reports”, “type quarterly numbers” (after clicking the box), “press enter”, “click download” (two match, so it numbers them), “click delete draft” (it asks first), or “scroll down”.</p>
+    <nav>
+      <a href="#reports" data-say="Reports">Reports</a>
+      <a href="#people" data-say="People">People</a>
+      <a href="#settings" data-say="Settings">Settings</a>
+      <button type="button" data-say="Download CSV">Download CSV</button>
+      <button type="button" data-say="Download PDF">Download PDF</button>
+      <button type="button" data-say="Delete draft">Delete draft</button>
+    </nav>
+    <form id="demo">
+      <input type="search" name="q" placeholder="Search the demo" aria-label="Search the demo">
+      <button type="submit">Go</button>
+    </form>
+    <div id="out"></div>
+  </div>
+
+  <h2>What you can say</h2>
+  <table>
+    <tr><td>scroll down / up</td><td>also “a bit”, “a lot”, “scroll down 5”</td></tr>
+    <tr><td>page down, half a page up</td><td>“top”, “bottom”, “next page”</td></tr>
+    <tr><td>again, a little more</td><td>repeats the last scroll, within 15 seconds</td></tr>
+    <tr><td>click Pricing</td><td>finds a link or button by its text. If several match, it numbers them: say “number 2”.</td></tr>
+    <tr><td>type hello</td><td>into the text box you last clicked</td></tr>
+    <tr><td>press enter</td><td>also escape, tab</td></tr>
+    <tr><td>search for flights</td><td>fills the page’s search box and submits</td></tr>
+    <tr><td>find refund</td><td>highlights the word on the page</td></tr>
+    <tr><td>go back, go forward, reload</td><td>browser history</td></tr>
+    <tr><td>help, stop</td><td>show commands, close the pilot. Esc pauses the mic.</td></tr>
+  </table>
+  <p style="margin-top:10px">No mic, or not in Chrome? Type the same commands into the pill.</p>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li>Voice works in Chrome and Edge. The browser sends your speech to its own speech service (Google or Microsoft) to turn it into text. Nothing goes anywhere else, and there’s no model call.</li>
+    <li>It asks before it clicks anything that sends, deletes, pays, buys, submits or signs out. It never types into password fields.</li>
+    <li>It only does what a web page can do. Switching tabs, zooming and Cmd shortcuts need the keyboard.</li>
+    <li>The browser asks for the microphone once per site.</li>
+    <li>It closes when a new page loads (after a link, back or reload). Click the bookmark again on the new page. Apps that never reload, such as Gmail, keep it running.</li>
+    <li>Some sites with strict security settings block bookmarklets. If nothing happens, that site is one of them.</li>
+  </ul>
+
+  <p class="credit">Built by the Innovation team. The command grammar is ported from <a href="https://github.com/walidboulanouar/freefall">Freefall</a> (MIT License, © 2026 Freefall contributors), a voice and screen agent for macOS. Bookmarklet size: %%SIZE%% KB.</p>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var t = document.getElementById('code'); t.select();
+    navigator.clipboard.writeText(t.value).then(function () { document.getElementById('copy').textContent = 'Copied'; });
+  });
+  var out = document.getElementById('out');
+  document.querySelectorAll('[data-say]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); out.textContent = 'You clicked “' + el.dataset.say + '”'; });
+  });
+  document.getElementById('demo').addEventListener('submit', function (e) {
+    e.preventDefault(); out.textContent = 'Searched for “' + e.target.q.value + '”';
+  });
+</script>
+</body>
+</html>
