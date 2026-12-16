@@ -547,18 +547,49 @@
           if (e.results[i].isFinal) run(txt); else heard(txt + ' …');
         }
       };
-      rec.onerror = function (e) {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          listening = false; mic.className = 'mic';
-          say('Microphone blocked on this site. Type commands below.', true);
-        }
+      rec.onaudiostart = function () {
+        gotAudio = true;
+        quickEnds = 0;
+        say('Listening… say “help”');
       };
-      rec.onend = function () { if (listening) { try { rec.start(); } catch (err) { /* already started */ } } };
+      rec.onerror = function (e) {
+        var why = {
+          'not-allowed': 'Microphone blocked on this site. Click the mic icon in the address bar, allow it, then click the mic here.',
+          'service-not-allowed': 'Chrome won’t run speech recognition on this site. Type commands below.',
+          'audio-capture': 'No microphone available here. Another tab or app may be holding it. Type commands below.',
+          'network': 'Chrome’s speech service can’t be reached from this site or network. Type commands below.',
+          'language-not-supported': 'Speech language not supported. Type commands below.'
+        }[e.error];
+        if (e.error === 'no-speech' || e.error === 'aborted') return;
+        stopListening(why || ('Voice stopped (' + e.error + '). Type commands below.'));
+        didEl.className = 'did warn';
+      };
+      rec.onend = function () {
+        if (!listening) return;
+        if (!gotAudio && Date.now() - startedAt < 1500) quickEnds++;
+        if (quickEnds >= 3) {
+          stopListening('Chrome stopped voice on this site right away, with no reason given. Type commands below.');
+          didEl.className = 'did warn';
+          return;
+        }
+        restart();
+      };
     }
     listening = true;
+    quickEnds = 0;
     mic.className = 'mic on';
+    say('Starting the microphone…');
+    restart();
+  }
+
+  var startedAt = 0;
+  var gotAudio = false;
+  var quickEnds = 0;
+
+  function restart() {
+    startedAt = Date.now();
+    gotAudio = false;
     try { rec.start(); } catch (err) { /* already started */ }
-    say('Listening… say “help”');
   }
 
   function stopListening(msg) {
